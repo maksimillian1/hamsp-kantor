@@ -50,4 +50,5 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
-*.swo
+*.swodeploy/kind/demo/node_modules/
+deploy/kind/demo/videos/

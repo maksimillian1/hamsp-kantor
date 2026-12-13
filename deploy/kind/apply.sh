@@ -11,9 +11,11 @@ REPO_ROOT="$(git rev-parse --show-toplevel)"
 [[ "$(kubectl config current-context)" == "kind-${CLUSTER}" ]] || { echo "kubectl context is not kind-${CLUSTER}" >&2; exit 1; }
 kubectl -n "${NS}" get secret kantor-oidc >/dev/null || { echo "no ${NS}/kantor-oidc; run the platform's bootstrap-tenants.sh" >&2; exit 1; }
 
-echo "Building and loading the backend image..."
-docker build -q -f "${REPO_ROOT}/Dockerfile.backend" -t hamsp-kantor-backend:dev "${REPO_ROOT}" >/dev/null
-kind load docker-image hamsp-kantor-backend:dev --name "${CLUSTER}" >/dev/null
+echo "Building and loading the images..."
+for part in backend frontend; do
+  docker build -q -f "${REPO_ROOT}/Dockerfile.${part}" -t "hamsp-kantor-${part}:dev" "${REPO_ROOT}" >/dev/null
+  kind load docker-image "hamsp-kantor-${part}:dev" --name "${CLUSTER}" >/dev/null
+done
 
 secret() { kubectl -n "$1" get secret "$2" -o "jsonpath={.data.$3}" | base64 -d; }
 app_pw=$(secret database kantor-db password)

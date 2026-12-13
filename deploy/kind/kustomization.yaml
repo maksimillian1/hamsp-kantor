@@ -12,5 +12,5 @@ images:
     newName: hamsp-kantor-backend
     newTag: dev
   - name: kantor-frontend
-    newName: ghcr.io/maksimillian1/hamsp-kantor-frontend
-    newTag: b7073a49657271f2e0041c6643d06af5c551698e
+    newName: hamsp-kantor-frontend
+    newTag: dev

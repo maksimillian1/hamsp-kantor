@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { sha256 } from "./sha256";
 
 // Platform mode: KANTOR runs behind the HAMSP platform, which signs users in
 // with Zitadel (OIDC authorization code + PKCE, public client). The config
@@ -131,8 +132,11 @@ function randomString(): string {
 }
 
 async function challengeFor(verifier: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
-  return base64url(new Uint8Array(digest));
+  const data = new TextEncoder().encode(verifier);
+  if (!crypto.subtle) {
+    return base64url(sha256(data));
+  }
+  return base64url(new Uint8Array(await crypto.subtle.digest("SHA-256", data)));
 }
 
 function scopes(audience: string): string {
