@@ -1,0 +1,7 @@
+{
+  "name": "kantor-platform-demo",
+  "private": true,
+  "type": "module",
+  "scripts": { "record": "node record.mjs" },
+  "devDependencies": { "playwright": "1.57.0" }
+}
