@@ -7,7 +7,7 @@ spec:
   parentRefs:
     - name: public
       namespace: gateway
-  hostnames: ["kantor.localtest.me"]
+  hostnames: ["kantor.localhost"]
   rules:
     - matches:
         - path: {type: PathPrefix, value: /}

@@ -8,4 +8,4 @@ metadata:
     hamsp.io/gateway-routes: "true"
 data:
   routes.json: |
-    [{"host": "kantor.localtest.me", "prefix": "/api", "upstream": "http://kantor-backend.app-kantor.svc:8080"}]
+    [{"host": "kantor.localhost", "prefix": "/api", "upstream": "http://kantor-backend.app-kantor.svc:8080"}]

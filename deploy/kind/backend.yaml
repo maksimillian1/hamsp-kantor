@@ -22,8 +22,8 @@ spec:
           env:
             - {name: PLATFORM_MODE, value: "true"}
             - {name: APP_ENV, value: production}
-            - {name: APP_URL, value: "http://kantor.localtest.me:30080"}
-            - {name: CORS_ORIGINS, value: "http://kantor.localtest.me:30080"}
+            - {name: APP_URL, value: "http://kantor.localhost:30080"}
+            - {name: CORS_ORIGINS, value: "http://kantor.localhost:30080"}
             - {name: FILE_STORAGE, value: s3}
             - {name: S3_ENDPOINT, value: "minio.minio.svc:9000"}
             - {name: S3_BUCKET, value: kantor}

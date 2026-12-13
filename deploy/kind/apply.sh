@@ -62,4 +62,4 @@ kubectl -n "${NS}" wait --for=condition=complete job/kantor-migrate --timeout=5m
 kubectl -n "${NS}" rollout restart deployment/kantor-backend deployment/kantor-frontend >/dev/null
 kubectl -n "${NS}" rollout status deployment/kantor-backend --timeout=5m
 kubectl -n "${NS}" rollout status deployment/kantor-frontend --timeout=5m
-echo "KANTOR: http://kantor.localtest.me:30080"
+echo "KANTOR: http://kantor.localhost:30080"
