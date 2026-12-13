@@ -144,10 +144,13 @@ async function scene(state, fn) {
 }
 
 async function adminTenants(page) {
-  await page.goto(`${ADMIN}/tenants`);
+  await page.goto(ADMIN);
   if (page.url().startsWith(ISSUER)) await signIn(page, superAdmin.username, superAdmin.password);
   await page.waitForURL(`${ADMIN}/**`);
-  await page.getByRole('heading', { name: 'Tenants' }).waitFor();
+  // After sign-in the admin opens its overview, whatever page was asked for.
+  await page.getByRole('link', { name: 'Tenants', exact: true }).click();
+  await page.waitForURL(`${ADMIN}/tenants**`);
+  await page.getByRole('button', { name: 'New tenant' }).waitFor();
 }
 
 async function openTenant(page, t) {
