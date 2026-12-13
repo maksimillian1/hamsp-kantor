@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kantor-frontend
+  namespace: app-kantor
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kantor-frontend
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kantor-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: kantor-frontend
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+          envFrom:
+            - secretRef:
+                name: kantor-oidc
+          readinessProbe:
+            httpGet: {path: /, port: 80}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kantor-frontend
+  namespace: app-kantor
+spec:
+  selector:
+    app.kubernetes.io/name: kantor-frontend
+  ports:
+    - port: 80
+      targetPort: 80
+---
+# nginx in the frontend image proxies /api/ to "backend"; here that is the platform's API Gateway, so the API is reached only through it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: app-kantor
+spec:
+  type: ExternalName
+  externalName: api-gateway.gateway.svc.cluster.local

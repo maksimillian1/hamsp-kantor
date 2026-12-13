@@ -125,9 +125,12 @@ func New(ctx context.Context, cfg config.Config) (*App, error) {
 		return nil, fmt.Errorf("ping database: %w", err)
 	}
 
-	if err := runMigrations(cfg.DatabaseURL); err != nil {
-		pool.Close()
-		return nil, fmt.Errorf("run migrations: %w", err)
+	// In platform mode the runtime role may not change the schema; the platform runs `server migrate` as the owner role.
+	if !cfg.PlatformMode {
+		if err := runMigrations(cfg.DatabaseURL); err != nil {
+			pool.Close()
+			return nil, fmt.Errorf("run migrations: %w", err)
+		}
 	}
 
 	if err := ensureRuntimeDirectories(cfg); err != nil {
@@ -934,6 +937,52 @@ func logDocumentEngine(ctx context.Context, documents config.DocumentsConfig) {
 	default:
 		slog.InfoContext(ctx, "LibreOffice not found: documents are DOCX only and sending is refused unless DOCUMENTS_ALLOW_DOCX_SEND=true. Install LibreOffice (macOS: brew install --cask libreoffice; Debian/Ubuntu: apt install libreoffice-writer) and restart, or set SOFFICE_BIN", "soffice_source", documents.SofficeSource)
 	}
+}
+
+// Migrate applies the pending migrations and is the entry point of `server migrate`.
+func Migrate(databaseURL string) error {
+	if databaseURL == "" {
+		return errors.New("DATABASE_URL is required")
+	}
+	// One session per migration: a migration that sets app.current_tenant leaves it '' in its session,
+	// and under FORCE ROW LEVEL SECURITY a non-superuser owner then fails the next one on ''::uuid.
+	for {
+		err := runMigrationStep(databaseURL)
+		if errors.Is(err, os.ErrNotExist) || errors.Is(err, migrate.ErrNoChange) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+	}
+}
+
+func runMigrationStep(databaseURL string) error {
+	migrationsPath, err := resolveMigrationsPath()
+	if err != nil {
+		return err
+	}
+	sqlDB, err := sql.Open("pgx", databaseURL)
+	if err != nil {
+		return fmt.Errorf("open database for migrations: %w", err)
+	}
+	defer sqlDB.Close()
+	driver, err := postgres.WithInstance(sqlDB, &postgres.Config{})
+	if err != nil {
+		return fmt.Errorf("create migration driver: %w", err)
+	}
+	instance, err := migrate.NewWithDatabaseInstance("file://"+filepath.ToSlash(migrationsPath), "postgres", driver)
+	if err != nil {
+		return fmt.Errorf("create migration instance: %w", err)
+	}
+	defer instance.Close()
+	if err := instance.Steps(1); err != nil {
+		if errors.Is(err, os.ErrNotExist) || errors.Is(err, migrate.ErrNoChange) {
+			return err
+		}
+		return fmt.Errorf("apply migration: %w", err)
+	}
+	return nil
 }
 
 func runMigrations(databaseURL string) error {

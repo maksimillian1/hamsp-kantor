@@ -20,6 +20,15 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	if len(os.Args) > 1 && os.Args[1] == "migrate" {
+		if err := app.Migrate(os.Getenv("DATABASE_URL")); err != nil {
+			slog.Error("migrations failed", "error", err)
+			os.Exit(1)
+		}
+		slog.Info("migrations applied")
+		return
+	}
+
 	cfg, err := config.Load()
 	if err != nil {
 		slog.Error("failed to load config", "error", err)

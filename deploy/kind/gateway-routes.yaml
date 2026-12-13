@@ -1,0 +1,11 @@
+# Read by the platform's API Gateway (label hamsp.io/gateway-routes); the app registry will render it once it exists.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gateway-routes-kantor
+  namespace: gateway
+  labels:
+    hamsp.io/gateway-routes: "true"
+data:
+  routes.json: |
+    [{"host": "kantor.localtest.me", "prefix": "/api", "upstream": "http://kantor-backend.app-kantor.svc:8080"}]

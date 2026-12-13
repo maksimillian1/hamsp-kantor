@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - migrate.yaml
+  - backend.yaml
+  - frontend.yaml
+  - network.yaml
+  - gateway-routes.yaml
+images:
+  - name: kantor-backend
+    newName: hamsp-kantor-backend
+    newTag: dev
+  - name: kantor-frontend
+    newName: ghcr.io/maksimillian1/hamsp-kantor-frontend
+    newTag: b7073a49657271f2e0041c6643d06af5c551698e

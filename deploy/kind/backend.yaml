@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kantor-backend
+  namespace: app-kantor
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kantor-backend
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kantor-backend
+    spec:
+      containers:
+        - name: backend
+          image: kantor-backend
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - {name: PLATFORM_MODE, value: "true"}
+            - {name: APP_ENV, value: production}
+            - {name: APP_URL, value: "http://kantor.localtest.me:30080"}
+            - {name: CORS_ORIGINS, value: "http://kantor.localtest.me:30080"}
+            - {name: FILE_STORAGE, value: s3}
+            - {name: S3_ENDPOINT, value: "minio.minio.svc:9000"}
+            - {name: S3_BUCKET, value: kantor}
+            - {name: S3_USE_SSL, value: "false"}
+            - {name: UPLOADS_DIR, value: /app/data/uploads}
+          envFrom:
+            - secretRef:
+                name: kantor-runtime
+          readinessProbe:
+            httpGet: {path: /readyz, port: 8080}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: 8080}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kantor-backend
+  namespace: app-kantor
+spec:
+  selector:
+    app.kubernetes.io/name: kantor-backend
+  ports:
+    - port: 8080
+      targetPort: 8080
